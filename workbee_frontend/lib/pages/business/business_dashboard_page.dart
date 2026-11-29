@@ -191,11 +191,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 24, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        child: RefreshIndicator(
+          onRefresh: _loadDashboard,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 8, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -282,11 +285,12 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               const SizedBox(height: 18),
               _buildActionButtons(primaryBlue),
               const SizedBox(height: 30),
-            ],
+             ],
+            ),
+            ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildBottomNav() {
