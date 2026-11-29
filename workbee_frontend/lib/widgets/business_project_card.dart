@@ -456,7 +456,14 @@ class _StarRatingState extends State<_StarRating> {
               ),
             ),
             child: _isSubmitting
-                ? const SizedBox(width: 20, height: 20)
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : const Text('Submit Review'),
           ),
         ),

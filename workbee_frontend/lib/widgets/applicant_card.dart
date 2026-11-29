@@ -146,10 +146,19 @@ class ApplicantCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text(
-                          'Accept',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
+                        child: isUpdating
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                            'Accept',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                          ),
                       ),
                     ),
                   ),
@@ -167,10 +176,19 @@ class ApplicantCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text(
-                          'Reject',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
+                        child: isUpdating
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                            'Reject',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                          ),
                       ),
                     ),
                   ),

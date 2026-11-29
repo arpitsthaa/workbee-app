@@ -38,6 +38,7 @@ class _BusinessProjectsScreenState extends State<BusinessProjectsScreen> {
   String? _projectsError;
   int _selectedNavIndex = 2;
   bool _sortByRating = false;
+  final Set<int> _updatingApplicationIds = <int>{};
 
   @override
   void initState() {
@@ -163,9 +164,11 @@ class _BusinessProjectsScreenState extends State<BusinessProjectsScreen> {
   }
 
   Future<void> _updateApplicationStatus(int applicationId, String status) async {
+    setState(() => _updatingApplicationIds.add(applicationId));
     final result = await BusinessClient.updateApplicationStatus(applicationId, status);
     if (!mounted) return;
     if (result.containsKey('error')) {
+      setState(() => _updatingApplicationIds.remove(applicationId));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result['error'] as String? ?? 'Failed to update status'),
@@ -174,6 +177,8 @@ class _BusinessProjectsScreenState extends State<BusinessProjectsScreen> {
       );
       return;
     }
+    setState(() => _updatingApplicationIds.remove(applicationId));
+    _loadApplications();
     _loadApplications();
     _loadProjects();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -352,7 +357,7 @@ class _BusinessProjectsScreenState extends State<BusinessProjectsScreen> {
                                            canUpdate: canUpdate,
                                            onUpdateStatus: (status) =>
                                                _updateApplicationStatus(app.id, status),
-                                           isUpdating: false,
+                                            isUpdating: _updatingApplicationIds.contains(app.id),
                                            onApplicantTap: () {
                                              showModalBottomSheet(
                                                context: context,
