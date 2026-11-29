@@ -187,7 +187,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       List<GigApplication> recentApplications,
       bool isLoading,
       ) {
-    return Center(
+    return Align(
+      alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
