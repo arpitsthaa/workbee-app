@@ -290,11 +290,14 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
           Expanded(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 0,
-                ),
+              child: RefreshIndicator(
+                onRefresh: _loadDashboard,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 0,
+                  ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -485,6 +488,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                       ),
                     ),
                   ],
+                ),
                 ),
               ),
             ),

@@ -38,6 +38,4 @@ class ApiConstants {
   static const String businessReviewWork = '/api/business/projects/';
   static const String businessRateStudent = '/api/business/projects/';
 
-  /// Health check
-  static const String health = '/api/health/';
 }
