@@ -4,6 +4,7 @@ import 'package:workbee_frontend/models/api_models.dart';
 import 'package:workbee_frontend/pages/business/business_gigs_page.dart';
 import 'package:workbee_frontend/pages/business/business_profile_screen.dart';
 import 'package:workbee_frontend/pages/business/business_projects_page.dart';
+import 'package:workbee_frontend/services/cache_service.dart';
 import 'package:workbee_frontend/services/token_service.dart';
 import 'package:workbee_frontend/widgets/common_app_bar.dart';
 import 'package:workbee_frontend/widgets/stat_card.dart';
@@ -36,27 +37,41 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 
   Future<void> _loadDashboard() async {
+    final cached = await CacheService.getJson('business_dashboard');
+    if (cached != null && mounted) {
+      final dashboard = BusinessDashboardResponse.fromJson(cached);
+      setState(() {
+        _dashboard = dashboard;
+        _errorMessage = null;
+      });
+    }
     try {
       final result = await BusinessClient.getDashboard();
 
       if (!mounted) return;
 
       if (result.containsKey('error')) {
-        setState(() {
-          _errorMessage = result['error'] as String?;
-        });
+        if (_dashboard == null) {
+          setState(() {
+            _errorMessage = result['error'] as String?;
+          });
+        }
         return;
       }
 
       final dashboard = BusinessDashboardResponse.fromJson(result);
+      await CacheService.setJson('business_dashboard', result);
       setState(() {
         _dashboard = dashboard;
+        _errorMessage = null;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _errorMessage = 'Connection error: $e';
-      });
+      if (_dashboard == null) {
+        setState(() {
+          _errorMessage = 'Connection error: $e';
+        });
+      }
     }
   }
 
@@ -191,11 +206,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 24, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        child: RefreshIndicator(
+          onRefresh: _loadDashboard,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 8, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -207,20 +225,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                       color: darkText,
                     ),
                   ),
-                  if (isLoading)
-                    const SizedBox(
-                      height: 28,
-                      width: 120,
-                    )
-                  else
-                    Text(
-                      displayName,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: darkText,
-                      ),
-                    ),
+                   Text(
+                     displayName,
+                     style: TextStyle(
+                       fontSize: 28,
+                       fontWeight: FontWeight.w800,
+                       color: darkText,
+                     ),
+                   ),
                 ],
               ),
               const SizedBox(height: 4),
@@ -282,11 +294,12 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               const SizedBox(height: 18),
               _buildActionButtons(primaryBlue),
               const SizedBox(height: 30),
-            ],
+             ],
+            ),
+            ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildBottomNav() {
