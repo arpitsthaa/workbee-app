@@ -189,9 +189,4 @@ class AuthClient {
     return prefs.getString('auth_token');
   }
 
-  /// Removes the auth token from local storage.
-  static Future<void> removeToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('auth_token');
-  }
 }

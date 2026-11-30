@@ -36,10 +36,15 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
   }
 
   Future<void> _loadExistingValues() async {
-    final name = await TokenService.getName() ?? '';
-    final category = await _categoryFromProfile();
-    final about = await _aboutFromProfile();
-    final location = await TokenService.getLocation() ?? '';
+    final profile = await BusinessClient.getProfile();
+    final name = await TokenService.getName() ??
+        (profile['full_name'] as String?) ??
+        '';
+    final category = (profile['business_type'] as String?) ?? '';
+    final about = (profile['about'] as String?) ?? '';
+    final location = await TokenService.getLocation() ??
+        (profile['location'] as String?) ??
+        '';
 
     if (!mounted) return;
     setState(() {
@@ -48,18 +53,6 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
       _aboutController.text = about;
       _locationController.text = location;
     });
-  }
-
-  Future<String> _categoryFromProfile() async {
-    final result = await BusinessClient.getProfile();
-    if (result.containsKey('error')) return '';
-    return (result['business_type'] as String?) ?? '';
-  }
-
-  Future<String> _aboutFromProfile() async {
-    final result = await BusinessClient.getProfile();
-    if (result.containsKey('error')) return '';
-    return (result['about'] as String?) ?? '';
   }
 
   Future<void> _saveProfile() async {
