@@ -78,9 +78,13 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
         final userData = result['user'];
         if (userData is Map) {
           await TokenService.saveUser(
-            name: userData['full_name']?.toString() ?? '',
+            name: userData['full_name']?.toString() ?? fullName,
             id: userData['id']?.toString() ?? '',
             role: 'student',
+          );
+          await TokenService.updateProfile(
+            name: fullName,
+            collegeUniversity: college,
           );
         }
       }
