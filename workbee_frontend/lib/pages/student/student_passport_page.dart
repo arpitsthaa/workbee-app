@@ -112,7 +112,10 @@ class _StudentPassportPageState extends State<StudentPassportPage> {
     if (result.length != 10) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid 10-digit phone number')),
+        SnackBar(
+          content: const Text('Enter a valid 10-digit phone number'),
+          backgroundColor: AppColors.errorRed,
+        ),
       );
       return;
     }
@@ -129,7 +132,10 @@ class _StudentPassportPageState extends State<StudentPassportPage> {
     await _persistPaid();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Marked as paid')),
+      SnackBar(
+        content: const Text('Marked as paid'),
+        backgroundColor: AppColors.successGreen,
+      ),
     );
   }
 

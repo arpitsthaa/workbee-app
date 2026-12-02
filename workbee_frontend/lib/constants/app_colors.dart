@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 class AppColors {
   // Brand blues (must stay separate — do not merge)
   static const Color primaryBlue = Color(0xFF1D61E7);
-  static const Color registerBlue = Color(0xFF2563EB);
 
   // Backgrounds
   static const Color softBlueBg = Color(0xFFEFF6FF);
