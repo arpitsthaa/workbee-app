@@ -1,1 +1,8 @@
 .kilo
+.github
+!.github/
+.github/*
+!.github/docs/
+.github/docs/*
+!.github/docs/Workbee-Mobile-Application-Development-Report.md
+!.github/docs/Workbee-Mobile-Application-Development-Report.docx
