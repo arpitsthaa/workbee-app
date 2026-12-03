@@ -112,8 +112,8 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     _onTabTapped(4);
   }
 
-  List<Widget> _buildLatestGigWidgets(List<Gig> recommendedGigs) {
-    if (_gigsLoading) {
+  List<Widget> _buildLatestGigWidgets(List<Gig> recommendedGigs, bool loading) {
+    if (loading) {
       return List.generate(3, (index) {
         return Column(
           children: [
@@ -168,6 +168,14 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
           ],
         );
       });
+    }
+    if (recommendedGigs.isEmpty) {
+      return [
+        const _EmptyStateCard(
+          title: 'No gigs yet',
+          subtitle: 'Browse gigs and start applying.',
+        ),
+      ];
     }
     return recommendedGigs.map((gig) {
       return Column(
@@ -392,6 +400,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                     const SizedBox(height: 14),
                     ..._buildLatestGigWidgets(
                       recommendedGigs.take(3).toList(),
+                      _gigsLoading,
                     ),
                     const SizedBox(height: 18),
                     _summaryLoading
@@ -576,6 +585,51 @@ class _GigCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Empty state widget shown when the dashboard has no recommended gigs.
+class _EmptyStateCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+
+  const _EmptyStateCard({required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderColor),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.inbox_outlined,
+              size: 56, color: AppColors.borderLight),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.darkText,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.mutedText,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
