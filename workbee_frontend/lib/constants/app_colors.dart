@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 class AppColors {
   // Brand blues (must stay separate — do not merge)
   static const Color primaryBlue = Color(0xFF1D61E7);
-
   // Backgrounds
   static const Color softBlueBg = Color(0xFFEFF6FF);
   static const Color inputFill = Color(0xFFF8FAFC);
@@ -22,8 +21,6 @@ class AppColors {
 
   // Accent
   static const Color beeGold = Color(0xFFF59E0B);
-  static const Color secondaryGold = Color(0xFFE5A922);
-
   // Status / semantic
   static const Color errorRed = Color(0xFFEF4444);
   static const Color errorRedDark = Color(0xFFDC2626);
@@ -33,7 +30,5 @@ class AppColors {
 
   // Badge backgrounds
   static const Color badgePending = Color(0xFFFEF3C7);
-  static const Color badgeAccepted = Color(0xFFD1FAE5);
-  static const Color badgeRejected = Color(0xFFFEE2E2);
   static const Color badgeShortlisted = Color(0xFFEFF6FF);
 }

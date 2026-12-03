@@ -181,8 +181,8 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                       );
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text('Link copied'),
+                        const SnackBar(
+                          content: Text('Link copied'),
                           backgroundColor: AppColors.successGreen,
                         ),
                       );

@@ -4,7 +4,6 @@ import 'package:workbee_frontend/constants/app_colors.dart';
 import 'package:workbee_frontend/models/api_models.dart';
 import 'package:workbee_frontend/pages/auth/login_page.dart';
 import 'package:workbee_frontend/pages/student/student_edit_profile_page.dart';
-import 'package:workbee_frontend/pages/student/student_passport_page.dart';
 import 'package:workbee_frontend/services/token_service.dart';
 import 'package:workbee_frontend/widgets/student_profile_header.dart';
 
@@ -98,8 +97,6 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
         _buildSkillsSection(),
         const SizedBox(height: 18),
         _buildPortfolioSection(),
-        const SizedBox(height: 18),
-        _buildRecentActivity(),
         const SizedBox(height: 22),
         _buildEditProfileButton(),
         const SizedBox(height: 12),
@@ -299,69 +296,6 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildRecentActivity() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle('Recent Activity'),
-        const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.cardLight,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderColor),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Verified Projects',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.darkText,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const StudentPassportPage(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'View all',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryBlue,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Complete gigs to build your verified work history',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.mutedText,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 

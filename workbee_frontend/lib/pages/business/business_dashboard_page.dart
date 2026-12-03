@@ -214,27 +214,31 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hi ',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: darkText,
-                    ),
-                  ),
-                   Text(
-                     displayName,
-                     style: TextStyle(
-                       fontSize: 28,
-                       fontWeight: FontWeight.w800,
-                       color: darkText,
+                 Row(
+                   crossAxisAlignment: CrossAxisAlignment.start,
+                   children: [
+                     Text(
+                       'Hi ',
+                       style: TextStyle(
+                         fontSize: 28,
+                         fontWeight: FontWeight.w800,
+                         color: darkText,
+                       ),
                      ),
-                   ),
-                ],
-              ),
+                     Expanded(
+                       child: Text(
+                         displayName,
+                         overflow: TextOverflow.ellipsis,
+                         maxLines: 1,
+                         style: TextStyle(
+                           fontSize: 28,
+                           fontWeight: FontWeight.w800,
+                           color: darkText,
+                         ),
+                       ),
+                     ),
+                   ],
+                 ),
               const SizedBox(height: 4),
               Text(
                 'Your business workspace',
