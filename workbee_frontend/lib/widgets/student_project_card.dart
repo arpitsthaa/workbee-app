@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
-import 'package:workbee_frontend/format_utils.dart';
+import 'package:workbee_frontend/helpers/format_utils.dart';
 import 'package:workbee_frontend/models/api_models.dart';
 import 'package:workbee_frontend/widgets/status_badge.dart';
 

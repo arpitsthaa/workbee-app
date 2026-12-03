@@ -1,8 +1,10 @@
 /// API configuration constants for the WorkBee backend.
 class ApiConstants {
   /// Base URL for the Django backend. Override with --dart-define=API_BASE_URL=...
-  static const String baseUrl =
-      String.fromEnvironment('API_BASE_URL', defaultValue: 'https://workbee-app.onrender.com');
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://workbee-app.onrender.com',
+  );
 
   /// Authentication endpoints
   static const String registerStudent = '/api/users/register/student/';
@@ -11,12 +13,10 @@ class ApiConstants {
 
   /// Student endpoints
   static const String studentDashboard = '/api/student/dashboard/';
-  static const String studentDashboardProfile = '/api/student/dashboard/profile/';
-  static const String studentDashboardGigs = '/api/student/dashboard/gigs/';
-  static const String studentDashboardSummary = '/api/student/dashboard/summary/';
   static const String studentGigs = '/api/student/gigs/';
   static const String studentWork = '/api/student/work/';
-  static const String studentWorkApplications = '/api/student/work/applications/';
+  static const String studentWorkApplications =
+      '/api/student/work/applications/';
   static const String studentWorkProjects = '/api/student/work/projects/';
   static const String studentWorkSubmit = '/api/student/projects/';
   static const String studentWorkUpdateStatus = '/api/student/projects/';
@@ -32,8 +32,8 @@ class ApiConstants {
   static const String businessGigs = '/api/business/gigs/';
   static const String businessGigById = '/api/business/gigs/';
   static const String businessProjects = '/api/business/projects/';
-  static const String businessApplicationsStatus = '/api/business/applications/';
+  static const String businessApplicationsStatus =
+      '/api/business/applications/';
   static const String businessReviewWork = '/api/business/projects/';
   static const String businessRateStudent = '/api/business/projects/';
-
 }

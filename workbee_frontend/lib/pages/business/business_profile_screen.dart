@@ -116,7 +116,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     final isVerified = _profile?.isVerified ?? false;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: widget.showAppBar
           ? CommonAppBar(
               displayName: displayName,
@@ -458,7 +458,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
 
   Widget _buildProfileSkeleton() {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

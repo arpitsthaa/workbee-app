@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
+import 'package:workbee_frontend/widgets/labeled_text_field.dart';
 import 'package:workbee_frontend/pages/business/business_payment_page.dart';
 
 /// Page for posting a new gig.
@@ -189,7 +190,7 @@ class _PostGigPageState extends State<PostGigPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: AppColors.darkText,
@@ -219,70 +220,30 @@ class _PostGigPageState extends State<PostGigPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
 
-                  _FormField(
+                  LabeledTextField(
                     label: 'Gig title',
                     controller: _titleController,
                     hint: 'e.g. Logo Design for Cafe',
                   ),
                   const SizedBox(height: 12),
 
-                  // Description (scrollable if long)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Description',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.mutedText,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        height: 90,
-                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                        decoration: BoxDecoration(
-                          color: AppColors.inputFill,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.borderColor),
-                        ),
-                        child: TextField(
-                          controller: _descriptionController,
-                          maxLines: null,
-                          keyboardType: TextInputType.text,
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            color: AppColors.darkText,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Describe what you need...',
-                            hintStyle: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.hintText,
-                            ),
-                            isDense: true,
-                            contentPadding: EdgeInsets.zero,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                    ],
+                  LabeledTextField(
+                    label: 'Description',
+                    controller: _descriptionController,
+                    hint: 'Describe what you need...',
+                    maxLines: null,
+                    height: 90,
                   ),
                   const SizedBox(height: 12),
 
-                  _FormField(
+                  LabeledTextField(
                     label: 'Required skills',
                     controller: _skillsController,
                     hint: 'e.g. Canva, Figma, Illustrator',
                   ),
                   const SizedBox(height: 12),
 
-                  _FormField(
+                  LabeledTextField(
                     label: 'Budget (NPR)',
                     controller: _budgetController,
                     keyboardType: TextInputType.number,
@@ -347,14 +308,14 @@ class _PostGigPageState extends State<PostGigPage> {
                   ),
                   const SizedBox(height: 12),
 
-                  _FormField(
+                  LabeledTextField(
                     label: 'Location',
                     controller: _locationController,
                     hint: 'e.g. Baneshwor, Kathmandu',
                   ),
                   const SizedBox(height: 12),
 
-                  _FormField(
+                  LabeledTextField(
                     label: 'Proposal / Document link',
                     controller: _proposalLinkController,
                     hint: 'e.g. https://docs.google.com/document/...',
@@ -401,74 +362,6 @@ class _PostGigPageState extends State<PostGigPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _FormField extends StatelessWidget {
-  final String label;
-  final TextEditingController controller;
-  final int maxLines;
-  final TextInputType keyboardType;
-  final String hint;
-  final bool enabled;
-
-  const _FormField({
-    required this.label,
-    required this.controller,
-    this.maxLines = 1,
-    this.keyboardType = TextInputType.text,
-    this.hint = '',
-    this.enabled = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.mutedText,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            color: AppColors.inputFill,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderColor),
-          ),
-          child: TextField(
-            controller: controller,
-            maxLines: maxLines,
-            keyboardType: keyboardType,
-            enabled: enabled,
-            style: TextStyle(
-              fontSize: 14.5,
-              color: enabled ? AppColors.darkText : AppColors.mutedText,
-              fontWeight: FontWeight.w500,
-            ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(
-                fontSize: 14,
-                color: AppColors.hintText,
-              ),
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

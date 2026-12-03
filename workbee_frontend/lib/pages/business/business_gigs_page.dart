@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/clients/business_client.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
-import 'package:workbee_frontend/format_utils.dart';
+import 'package:workbee_frontend/helpers/format_utils.dart';
 import 'package:workbee_frontend/models/api_models.dart';
 import 'package:workbee_frontend/pages/auth/login_page.dart';
 import 'package:workbee_frontend/pages/business/business_edit_gig_page.dart';
@@ -177,7 +177,7 @@ class _BusinessGigsPageState extends State<BusinessGigsPage> {
     const mutedText = AppColors.mutedText;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: widget.showAppBar
           ? CommonAppBar(
               displayName: widget.businessName,
@@ -760,7 +760,7 @@ class _ReviewSheet extends StatelessWidget {
 
   const _ReviewSheet({required this.gig});
 
-  static const Color _starGold = Color(0xFFF59E0B);
+  static const Color _starGold = AppColors.beeGold;
 
   @override
   Widget build(BuildContext context) {

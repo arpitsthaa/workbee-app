@@ -17,45 +17,42 @@ class StatusBadge extends StatelessWidget {
       case 'COMPLETED':
         return AppColors.successGreen;
       case 'SUBMITTED':
-        return const Color(0xFFF59E0B);
+        return AppColors.beeGold;
       case 'APPROVED':
         return AppColors.successGreen;
       case 'PENDING':
-        return const Color(0xFFF59E0B); // bright amber
+        return AppColors.beeGold;
       case 'SHORTLISTED':
-        return const Color(0xFFF59E0B); // bright amber
+        return AppColors.beeGold;
       case 'ACCEPTED':
-        return const Color(0xFF10B981); // bright green
+        return AppColors.successGreen;
       case 'REJECTED':
-        return const Color(0xFFEF4444); // bright red
+        return AppColors.errorRed;
       case 'CHANGES_REQUESTED':
-        return const Color(0xFFF59E0B);
+        return AppColors.beeGold;
       default:
         return AppColors.borderColor;
     }
   }
 
-  Color _bgColor(String s) {
-    final c = _color(s);
-    return c.withValues(alpha: 0.25);
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = status.toUpperCase();
+    final color = _color(s);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: _bgColor(s),
+        color: color.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: _color(s)),
+        border: Border.all(color: color),
       ),
       child: Text(
         s.replaceAll('_', ' '),
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: _color(s),
+          color: color,
         ),
       ),
     );

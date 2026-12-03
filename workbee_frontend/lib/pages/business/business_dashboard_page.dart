@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/clients/business_client.dart';
+import 'package:workbee_frontend/constants/app_colors.dart';
 import 'package:workbee_frontend/models/api_models.dart';
 import 'package:workbee_frontend/pages/business/business_gigs_page.dart';
 import 'package:workbee_frontend/pages/business/business_profile_screen.dart';
@@ -96,11 +97,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF1D61E7);
-    const softBlueBg = Color(0xFFEFF6FF);
-    const darkText = Color(0xFF0F172A);
-    const mutedText = Color(0xFF64748B);
-    const borderColor = Color(0xFFE2E8F0);
+    const primaryBlue = AppColors.primaryBlue;
+    const softBlueBg = AppColors.softBlueBg;
+    const darkText = AppColors.darkText;
+    const mutedText = AppColors.mutedText;
+    const borderColor = AppColors.borderColor;
 
     if (_errorMessage != null) return _buildError(context, _errorMessage!);
 
@@ -121,7 +122,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final isLoading = _dashboard == null;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: IndexedStack(
           index: _selectedIndex,
@@ -307,8 +308,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 
   Widget _buildBottomNav() {
-    const primaryBlue = Color(0xFF1D61E7);
-    const mutedText = Color(0xFF64748B);
+    const primaryBlue = AppColors.primaryBlue;
+    const mutedText = AppColors.mutedText;
     return BottomNavigationBar(
       currentIndex: _selectedIndex,
       type: BottomNavigationBarType.fixed,
@@ -564,11 +565,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 
   Widget _buildError(BuildContext context, String message) {
-    const primaryBlue = Color(0xFF1D61E7);
-    const mutedText = Color(0xFF64748B);
-    const darkText = Color(0xFF0F172A);
+    const primaryBlue = AppColors.primaryBlue;
+    const mutedText = AppColors.mutedText;
+    const darkText = AppColors.darkText;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -638,8 +639,8 @@ class _RecentApplicationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF1D61E7);
-    const softBlueBg = Color(0xFFEFF6FF);
+    const primaryBlue = AppColors.primaryBlue;
+    const softBlueBg = AppColors.softBlueBg;
 
     return Padding(
       padding: const EdgeInsets.all(14),
@@ -675,7 +676,7 @@ class _RecentApplicationRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
+                    color: AppColors.darkText,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -683,7 +684,7 @@ class _RecentApplicationRow extends StatelessWidget {
                   skillsAndRating,
                   style: const TextStyle(
                     fontSize: 12.5,
-                    color: Color(0xFF64748B),
+                    color: AppColors.mutedText,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -691,7 +692,7 @@ class _RecentApplicationRow extends StatelessWidget {
                   gigTitle,
                   style: const TextStyle(
                     fontSize: 12.5,
-                    color: Color(0xFF64748B),
+                    color: AppColors.mutedText,
                   ),
                 ),
               ],

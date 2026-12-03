@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../constants/api_constants.dart';
+import '../services/api_client.dart';
 
 /// Handles authentication API requests: login, register student, register business.
 class AuthClient {
@@ -20,7 +22,7 @@ class AuthClient {
   }
 
   /// Extracts a readable error message from the response body.
-  static String _errorMessage(Map<String, dynamic> body, int status) {
+  static String _errorMessage(Map<String, dynamic> body, int? status) {
     final detail = body['detail'] ?? body['message'] ?? body['error'];
     if (detail is String && detail.isNotEmpty) return detail;
 
@@ -39,27 +41,26 @@ class AuthClient {
       if (errors.isNotEmpty) return errors.join('; ');
     }
 
-    return 'Server error ($status). Please try again later.';
+    return 'Server error (${status ?? 0}). Please try again later.';
   }
 
   /// Registers a new student account.
   static Future<Map<String, dynamic>> registerStudent(
-      Map<String, dynamic> requestData) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.registerStudent}');
+    Map<String, dynamic> requestData,
+  ) async {
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.registerStudent}',
+    );
 
     try {
-      final response = await http
-          .post(
+      final response = await ApiClient.post(
         url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
         body: jsonEncode(requestData),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+        skipAuth: true,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -81,36 +82,33 @@ class AuthClient {
         'message': 'Server took too long to respond. Please try again.',
       };
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Connection error: $e',
-      };
+      return {'success': false, 'message': 'Connection error: $e'};
     }
   }
 
   /// Registers a new business account.
   static Future<Map<String, dynamic>> registerBusiness(
-      Map<String, dynamic> requestData) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.registerBusiness}');
+    Map<String, dynamic> requestData,
+  ) async {
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.registerBusiness}',
+    );
 
     try {
-      final response = await http
-          .post(
+      final response = await ApiClient.post(
         url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
         body: jsonEncode(requestData),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+        skipAuth: true,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
           'success': true,
-          'message': body['message'] ?? 'Business account created successfully.',
+          'message':
+              body['message'] ?? 'Business account created successfully.',
           'token': body['token']?.toString(),
           'user': body['user'],
         };
@@ -127,28 +125,26 @@ class AuthClient {
         'message': 'Server took too long to respond. Please try again.',
       };
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Connection error: $e',
-      };
+      return {'success': false, 'message': 'Connection error: $e'};
     }
   }
 
   /// Logs in a user with email and password.
   static Future<Map<String, dynamic>> login(
-      String email, String password) async {
+    String email,
+    String password,
+  ) async {
     final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.login}');
 
     try {
-      final response = await http
-          .post(
+      final response = await ApiClient.post(
         url,
-        headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'password': password}),
-      )
-          .timeout(const Duration(seconds: 45));
+        timeout: const Duration(seconds: 45),
+        skipAuth: true,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -161,7 +157,8 @@ class AuthClient {
 
       return {
         'success': false,
-        'message': body['detail'] ?? body['error'] ?? 'Invalid email or password',
+        'message':
+            body['detail'] ?? body['error'] ?? 'Invalid email or password',
         'status': response.statusCode,
       };
     } on TimeoutException {
@@ -188,5 +185,4 @@ class AuthClient {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('auth_token');
   }
-
 }

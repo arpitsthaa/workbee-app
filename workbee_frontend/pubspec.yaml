@@ -34,9 +34,9 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  http: ^1.6.0
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.1
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:
@@ -55,8 +55,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: false
-  web: false
-  image_path: "assets/workbee_icon.png"
+  image_path: "assets/workbee.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/workbee.png"
   min_sdk_android: 21
 
 # For information on the generic Dart part of this file, see the
@@ -70,6 +71,8 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
+    - assets/workbee_Icon.png
+    - assets/workbee_splashscreen.png
     - assets/workbee_logo.png
     - assets/workbee_qr.png
   # To add assets to your application, add an assets section, like this:

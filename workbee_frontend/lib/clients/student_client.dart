@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+
 import '../constants/api_constants.dart';
-import '../clients/auth_client.dart';
+import '../services/api_client.dart';
 
 /// Handles student API requests: dashboard, gigs, applications, work, passport, profile.
 class StudentClient {
@@ -31,18 +31,8 @@ class StudentClient {
     }
   }
 
-  /// Builds auth headers with the stored token.
-  static Future<Map<String, String>> _authHeaders() async {
-    final token = await AuthClient.getToken();
-    return {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      if (token != null) 'Authorization': 'Token $token',
-    };
-  }
-
   /// Extracts a readable error message from the response body.
-  static String _errorMessage(Map<String, dynamic> body, int status) {
+  static String _errorMessage(Map<String, dynamic> body, int? status) {
     final detail = body['detail'] ?? body['message'] ?? body['error'];
     if (detail is String && detail.isNotEmpty) return detail;
 
@@ -61,17 +51,18 @@ class StudentClient {
       if (errors.isNotEmpty) return errors.join('; ');
     }
 
-    return 'Server error ($status). Please try again later.';
+    return 'Server error (${status ?? 0}). Please try again later.';
   }
 
   /// Fetches the full student dashboard (combined endpoint).
   static Future<Map<String, dynamic>> getDashboard() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentDashboard}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.studentDashboard}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -88,12 +79,13 @@ class StudentClient {
 
   /// Fetches student profile data.
   static Future<Map<String, dynamic>> getProfile() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentProfile}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.studentProfile}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -109,20 +101,21 @@ class StudentClient {
   }
 
   /// Updates the student profile.
-  static Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentProfile}');
-    final headers = await _authHeaders();
+  static Future<Map<String, dynamic>> updateProfile(
+    Map<String, dynamic> data,
+  ) async {
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.studentProfile}',
+    );
 
     try {
-      final response = await http
-          .put(
+      final response = await ApiClient.put(
         url,
-        headers: headers,
         body: jsonEncode(data),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -145,22 +138,26 @@ class StudentClient {
   }) async {
     final queryParams = <String, String>{};
     if (search != null && search.isNotEmpty) queryParams['search'] = search;
-    if (category != null && category.isNotEmpty) queryParams['category'] = category;
+    if (category != null && category.isNotEmpty) {
+      queryParams['category'] = category;
+    }
     if (maxBudget != null) queryParams['max_budget'] = maxBudget.toString();
 
     final uri = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentGigs}')
         .replace(queryParameters: queryParams.isEmpty ? null : queryParams);
-    final headers = await _authHeaders();
 
     try {
-      final response = await http.get(uri, headers: headers).timeout(_timeout);
+      final response = await ApiClient.get(uri, timeout: _timeout);
 
       if (response.statusCode == 200) {
-        return {'gigs': _decodeList(response.body)};
+        return {'gigs': _decodeList(response.data ?? '')};
       }
 
       return {
-        'error': _errorMessage(_decodeBody(response.body), response.statusCode),
+        'error': _errorMessage(
+          _decodeBody(response.data ?? ''),
+          response.statusCode,
+        ),
         'status': response.statusCode,
       };
     } on TimeoutException {
@@ -172,23 +169,21 @@ class StudentClient {
 
   /// Applies for a gig.
   static Future<Map<String, dynamic>> applyForGig(
-      int gigId, {
-        String? coverMessage,
-      }) async {
+    int gigId, {
+    String? coverMessage,
+  }) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentApplyGigById}$gigId/apply/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.studentApplyGigById}$gigId/apply/',
+    );
 
     try {
-      final response = await http
-          .post(
+      final response = await ApiClient.post(
         url,
-        headers: headers,
         body: jsonEncode({'cover_message': coverMessage ?? ''}),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return body;
@@ -206,15 +201,17 @@ class StudentClient {
   }
 
   /// Withdraws a gig application.
-  static Future<Map<String, dynamic>> withdrawApplication(int applicationId) async {
+  static Future<Map<String, dynamic>> withdrawApplication(
+    int applicationId,
+  ) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentWithdrawApplication}$applicationId/withdraw/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.studentWithdrawApplication}$applicationId/withdraw/',
+    );
 
     try {
-      final response = await http.delete(url, headers: headers).timeout(_timeout);
+      final response = await ApiClient.delete(url, timeout: _timeout);
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -232,11 +229,10 @@ class StudentClient {
   /// Fetches student's work (applications + projects combined).
   static Future<Map<String, dynamic>> getWork() async {
     final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentWork}');
-    final headers = await _authHeaders();
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -253,12 +249,13 @@ class StudentClient {
 
   /// Fetches the career passport data.
   static Future<Map<String, dynamic>> getPassport() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentPassport}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.studentPassport}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -273,80 +270,22 @@ class StudentClient {
     }
   }
 
-  // ---- Split dashboard endpoints (parallel fetch) ----
-
-  static Future<Map<String, dynamic>> getDashboardProfile() async {
-    final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentDashboardProfile}');
-    final headers = await _authHeaders();
-
-    try {
-      final response = await http.get(url, headers: headers).timeout(_shortTimeout);
-      if (response.statusCode == 200) return _decodeBody(response.body);
-
-      return {
-        'error': _errorMessage(_decodeBody(response.body), response.statusCode),
-        'status': response.statusCode,
-      };
-    } on TimeoutException {
-      return {'error': 'Server took too long to respond.', 'status': 408};
-    } catch (e) {
-      return {'error': 'Connection error: $e', 'status': 0};
-    }
-  }
-
-  static Future<Map<String, dynamic>> getDashboardGigs() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentDashboardGigs}');
-    final headers = await _authHeaders();
-
-    try {
-      final response = await http.get(url, headers: headers).timeout(_shortTimeout);
-      if (response.statusCode == 200) return _decodeBody(response.body);
-
-      return {
-        'error': _errorMessage(_decodeBody(response.body), response.statusCode),
-        'status': response.statusCode,
-      };
-    } on TimeoutException {
-      return {'error': 'Server took too long to respond.', 'status': 408};
-    } catch (e) {
-      return {'error': 'Connection error: $e', 'status': 0};
-    }
-  }
-
-  static Future<Map<String, dynamic>> getDashboardSummary() async {
-    final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentDashboardSummary}');
-    final headers = await _authHeaders();
-
-    try {
-      final response = await http.get(url, headers: headers).timeout(_shortTimeout);
-      if (response.statusCode == 200) return _decodeBody(response.body);
-
-      return {
-        'error': _errorMessage(_decodeBody(response.body), response.statusCode),
-        'status': response.statusCode,
-      };
-    } on TimeoutException {
-      return {'error': 'Server took too long to respond.', 'status': 408};
-    } catch (e) {
-      return {'error': 'Connection error: $e', 'status': 0};
-    }
-  }
-
   // ---- Split work endpoints (parallel fetch) ----
 
   static Future<Map<String, dynamic>> getWorkApplications() async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentWorkApplications}');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.studentWorkApplications}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_shortTimeout);
-      if (response.statusCode == 200) return _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _shortTimeout);
+      if (response.statusCode == 200) return _decodeBody(response.data ?? '');
 
       return {
-        'error': _errorMessage(_decodeBody(response.body), response.statusCode),
+        'error': _errorMessage(
+          _decodeBody(response.data ?? ''),
+          response.statusCode,
+        ),
         'status': response.statusCode,
       };
     } on TimeoutException {
@@ -358,15 +297,18 @@ class StudentClient {
 
   static Future<Map<String, dynamic>> getWorkProjects() async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentWorkProjects}');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.studentWorkProjects}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_shortTimeout);
-      if (response.statusCode == 200) return _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _shortTimeout);
+      if (response.statusCode == 200) return _decodeBody(response.data ?? '');
 
       return {
-        'error': _errorMessage(_decodeBody(response.body), response.statusCode),
+        'error': _errorMessage(
+          _decodeBody(response.data ?? ''),
+          response.statusCode,
+        ),
         'status': response.statusCode,
       };
     } on TimeoutException {
@@ -378,19 +320,21 @@ class StudentClient {
 
   /// Submits work for a project (delivery link + note).
   static Future<Map<String, dynamic>> submitProjectWork(
-      int projectId, Map<String, dynamic> data) async {
+    int projectId,
+    Map<String, dynamic> data,
+  ) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentWorkSubmit}$projectId/submit/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.studentWorkSubmit}$projectId/submit/',
+    );
 
     try {
-      final response = await http.post(
+      final response = await ApiClient.post(
         url,
-        headers: headers,
         body: jsonEncode(data),
-      ).timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return body;
@@ -409,19 +353,21 @@ class StudentClient {
 
   /// Updates a project's status (Not Started / In Progress / Completed).
   static Future<Map<String, dynamic>> updateProjectStatus(
-      int projectId, String status) async {
+    int projectId,
+    String status,
+  ) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.studentWorkUpdateStatus}$projectId/status/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.studentWorkUpdateStatus}$projectId/status/',
+    );
 
     try {
-      final response = await http.post(
+      final response = await ApiClient.post(
         url,
-        headers: headers,
         body: jsonEncode({'status': status}),
-      ).timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) {
         return body;
@@ -445,8 +391,9 @@ class StudentClient {
       getWorkProjects(),
     ]);
 
-    final any404 =
-        results.any((r) => r.containsKey('error') && r['status'] == 404);
+    final any404 = results.any(
+      (r) => r.containsKey('error') && r['status'] == 404,
+    );
 
     if (any404) {
       return getWork();

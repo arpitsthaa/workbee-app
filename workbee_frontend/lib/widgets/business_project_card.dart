@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
-import 'package:workbee_frontend/format_utils.dart';
+import 'package:workbee_frontend/helpers/format_utils.dart';
 import 'package:workbee_frontend/models/api_models.dart';
 import 'package:workbee_frontend/widgets/status_badge.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -424,7 +424,7 @@ class _StarRatingState extends State<_StarRating> {
               icon: Icon(
                 starValue <= _rating ? Icons.star : Icons.star_border,
                 color: starValue <= _rating
-                    ? const Color(0xFFF59E0B)
+                    ? AppColors.beeGold
                     : AppColors.mutedText,
               ),
             );

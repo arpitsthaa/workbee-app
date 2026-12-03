@@ -77,10 +77,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
                 const Spacer(),
                 IconButton(
                   onPressed: onAvatarTap,
-                  icon: _DashboardAvatar(
-                    name: name,
-                    role: role,
-                  ),
+                  icon: _DashboardAvatar(name: name, role: role),
                   splashRadius: 24,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -99,10 +96,7 @@ class _DashboardAvatar extends StatelessWidget {
   final String name;
   final String role;
 
-  const _DashboardAvatar({
-    required this.name,
-    this.role = 'student',
-  });
+  const _DashboardAvatar({required this.name, this.role = 'student'});
 
   @override
   Widget build(BuildContext context) {

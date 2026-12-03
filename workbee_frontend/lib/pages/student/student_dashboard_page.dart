@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/clients/student_client.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
-import 'package:workbee_frontend/format_utils.dart';
+import 'package:workbee_frontend/helpers/format_utils.dart';
 import 'package:workbee_frontend/models/api_models.dart';
 import 'package:workbee_frontend/pages/student/browse_gigs_page.dart';
 import 'package:workbee_frontend/pages/student/my_work_page.dart';
@@ -39,66 +39,41 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   }
 
   Future<void> _loadDashboard() async {
-    await Future.wait([
-      _fetchProfile(),
-      _fetchGigs(),
-      _fetchSummary(),
-    ]);
-  }
-
-  Future<void> _fetchProfile() async {
-    final result = await StudentClient.getDashboardProfile();
+    final result = await StudentClient.getDashboard();
     if (!mounted) return;
+
     if (result.containsKey('error')) {
-      setState(() => _profileLoading = false);
-    } else {
       setState(() {
-        _profile = result;
+        _error = result['error']?.toString();
         _profileLoading = false;
-      });
-    }
-  }
-
-  Future<void> _fetchGigs() async {
-    final result = await StudentClient.getDashboardGigs();
-    if (!mounted) return;
-    if (result.containsKey('error')) {
-      final fallback = await StudentClient.getDashboard();
-      if (!mounted) return;
-      if (fallback.containsKey('error')) {
-        setState(() => _gigsLoading = false);
-        return;
-      }
-      final list = (fallback['recommended_gigs'] as List<dynamic>?)
-          ?.map((g) => Gig.fromJson(g as Map<String, dynamic>))
-          .toList() ?? <Gig>[];
-      setState(() {
-        _recommendedGigs = list;
         _gigsLoading = false;
-      });
-    } else {
-      final list = (result['recommended_gigs'] as List<dynamic>?)
-          ?.map((g) => Gig.fromJson(g as Map<String, dynamic>))
-          .toList() ?? <Gig>[];
-      setState(() {
-        _recommendedGigs = list;
-        _gigsLoading = false;
-      });
-    }
-  }
-
-  Future<void> _fetchSummary() async {
-    final result = await StudentClient.getDashboardSummary();
-    if (!mounted) return;
-    if (result.containsKey('error')) {
-      setState(() => _summaryLoading = false);
-    } else {
-      setState(() {
-        _appsSummary = result['applications_summary'] ?? <String, dynamic>{};
-        _projectsSummary = result['projects_summary'] ?? <String, dynamic>{};
         _summaryLoading = false;
       });
+      return;
     }
+
+    final gigs = (result['recommended_gigs'] as List<dynamic>?)
+            ?.whereType<Map<String, dynamic>>()
+            .map(Gig.fromJson)
+            .toList() ??
+        <Gig>[];
+    final applicationsSummary = result['applications_summary'];
+    final projectsSummary = result['projects_summary'];
+
+    setState(() {
+      _error = null;
+      _profile = result;
+      _recommendedGigs = gigs;
+      _appsSummary = applicationsSummary is Map<String, dynamic>
+          ? applicationsSummary
+          : <String, dynamic>{};
+      _projectsSummary = projectsSummary is Map<String, dynamic>
+          ? projectsSummary
+          : <String, dynamic>{};
+      _profileLoading = false;
+      _gigsLoading = false;
+      _summaryLoading = false;
+    });
   }
 
   void _onTabTapped(int index) {
@@ -197,7 +172,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: IndexedStack(
         index: _selectedIndex,
         children: [

@@ -53,7 +53,7 @@ class _BusinessPaymentPageState extends State<BusinessPaymentPage> {
     final budget = widget.gigData['budget_npr'];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: AppColors.darkText,

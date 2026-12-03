@@ -40,19 +40,35 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
     final college = _collegeController.text.trim();
 
     if (fullName.isEmpty) {
-      showAlert(context, message: 'Please enter your full name.', isError: true);
+      showAlert(
+        context,
+        message: 'Please enter your full name.',
+        isError: true,
+      );
       return;
     }
     if (email.isEmpty || !email.contains('@')) {
-      showAlert(context, message: 'Please enter a valid email address.', isError: true);
+      showAlert(
+        context,
+        message: 'Please enter a valid email address.',
+        isError: true,
+      );
       return;
     }
     if (password.length < 8) {
-      showAlert(context, message: 'Password must be at least 8 characters long.', isError: true);
+      showAlert(
+        context,
+        message: 'Password must be at least 8 characters long.',
+        isError: true,
+      );
       return;
     }
     if (college.isEmpty) {
-      showAlert(context, message: 'Please enter your college or university.', isError: true);
+      showAlert(
+        context,
+        message: 'Please enter your college or university.',
+        isError: true,
+      );
       return;
     }
 
@@ -70,7 +86,10 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
     setState(() => _isLoading = false);
 
     if (result['success'] == true) {
-      showAlert(context, message: result['message'] ?? 'Registration and login successful!');
+      showAlert(
+        context,
+        message: result['message'] ?? 'Registration and login successful!',
+      );
       final token = result['token'] as String?;
       if (token != null && token.isNotEmpty) {
         await AuthClient.saveToken(token);
@@ -90,16 +109,21 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
       }
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const StudentDashboardPage(),
-        ),
+        MaterialPageRoute(builder: (context) => const StudentDashboardPage()),
       );
     } else {
-      showAlert(context, message: result['message'] ?? 'Registration failed.', isError: true);
+      showAlert(
+        context,
+        message: result['message'] ?? 'Registration failed.',
+        isError: true,
+      );
     }
   }
 
-  InputDecoration _buildInputDecoration({required String hintText, Widget? suffixIcon}) {
+  InputDecoration _buildInputDecoration({
+    required String hintText,
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       hintText: hintText,
       hintStyle: const TextStyle(
@@ -109,10 +133,7 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
       ),
       filled: true,
       fillColor: AppColors.inputFill,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       suffixIcon: suffixIcon,
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -142,7 +163,7 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
@@ -152,23 +173,27 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/workbee_logo.png',
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.cover,
+                  SizedBox(
+                    width: 54,
+                    height: 54,
+                    child: ClipRect(
+                      child: Transform.scale(
+                        scale: 1.25,
+                        child: Image.asset(
+                          'assets/workbee_logo.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
                   const Text(
                     'WorkBee',
                     style: TextStyle(
                       color: AppColors.labelDark,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
                     ),
                   ),
                 ],
@@ -198,7 +223,9 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
                 controller: _fullNameController,
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
-                decoration: _buildInputDecoration(hintText: 'Enter your full name'),
+                decoration: _buildInputDecoration(
+                  hintText: 'Enter your full name',
+                ),
               ),
               const SizedBox(height: 18),
               _buildFieldLabel('Email'),
@@ -236,7 +263,9 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
                 controller: _collegeController,
                 textInputAction: TextInputAction.done,
                 textCapitalization: TextCapitalization.words,
-                decoration: _buildInputDecoration(hintText: 'Enter your college or university'),
+                decoration: _buildInputDecoration(
+                  hintText: 'Enter your college or university',
+                ),
               ),
               const SizedBox(height: 28),
               SizedBox(
@@ -247,7 +276,9 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryBlue,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: AppColors.primaryBlue.withValues(alpha: 0.6),
+                    disabledBackgroundColor: AppColors.primaryBlue.withValues(
+                      alpha: 0.6,
+                    ),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -255,20 +286,20 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
                   ),
                   child: _isLoading
                       ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text(
-                    'Create account',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                          'Create account',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -277,10 +308,7 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
                 children: [
                   const Text(
                     'Already have an account? ',
-                    style: TextStyle(
-                      color: AppColors.mutedText,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 14),
                   ),
                   GestureDetector(
                     onTap: () {

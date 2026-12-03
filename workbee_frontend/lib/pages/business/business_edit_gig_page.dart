@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:workbee_frontend/clients/business_client.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
 import 'package:workbee_frontend/models/api_models.dart';
+import 'package:workbee_frontend/widgets/labeled_text_field.dart';
 
 /// Page for editing an existing gig.
 ///
@@ -270,7 +271,7 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: AppColors.darkText,
@@ -334,7 +335,7 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
                           ],
                         ),
                         const SizedBox(height: 16),
-                        _FormField(
+                        LabeledTextField(
                           label: 'Gig title',
                           controller: _titleController,
                           hint: 'e.g. Logo Design for Cafe',
@@ -342,7 +343,7 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
                         ),
                         const SizedBox(height: 12),
 
-                        _FormField(
+                        LabeledTextField(
                           label: 'Category',
                           controller: _categoryController,
                           hint: 'e.g. Design & creative',
@@ -350,56 +351,17 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
                         ),
                         const SizedBox(height: 12),
 
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Description',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.mutedText,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              width: double.infinity,
-                              height: 90,
-                              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                              decoration: BoxDecoration(
-                                color: AppColors.inputFill,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.borderColor),
-                              ),
-                              child: TextField(
-                                controller: _descriptionController,
-                                maxLines: null,
-                                keyboardType: TextInputType.text,
-                                readOnly: _isClosed,
-                                style: TextStyle(
-                                  fontSize: 14.5,
-                                  color: _isClosed ? AppColors.mutedText : AppColors.darkText,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Describe what you need...',
-                                  hintStyle: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColors.hintText,
-                                  ),
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.zero,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                          ],
+                        LabeledTextField(
+                          label: 'Description',
+                          controller: _descriptionController,
+                          hint: 'Describe what you need...',
+                          readOnly: _isClosed,
+                          maxLines: null,
+                          height: 90,
                         ),
                         const SizedBox(height: 12),
 
-                        _FormField(
+                        LabeledTextField(
                           label: 'Required skills',
                           controller: _skillsController,
                           hint: 'e.g. Canva, Figma, Illustrator',
@@ -407,7 +369,7 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
                         ),
                         const SizedBox(height: 12),
 
-                        _FormField(
+                        LabeledTextField(
                           label: 'Budget (NPR)',
                           controller: _budgetController,
                           keyboardType: TextInputType.number,
@@ -416,7 +378,7 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
                         ),
                         const SizedBox(height: 12),
 
-                        _FormField(
+                        LabeledTextField(
                           label: 'Duration (days)',
                           controller: _durationController,
                           keyboardType: TextInputType.number,
@@ -493,7 +455,7 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
                         ),
                         const SizedBox(height: 12),
 
-                        _FormField(
+                        LabeledTextField(
                           label: 'Location',
                           controller: _locationController,
                           hint: 'e.g. Baneshwor, Kathmandu',
@@ -501,7 +463,7 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
                         ),
                         const SizedBox(height: 12),
 
-                        _FormField(
+                        LabeledTextField(
                           label: 'Proposal / Document link',
                           controller: _proposalLinkController,
                           hint: 'e.g. https://docs.google.com/document/...',
@@ -634,72 +596,6 @@ class _BusinessEditGigPageState extends State<BusinessEditGigPage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _FormField extends StatelessWidget {
-  final String label;
-  final TextEditingController controller;
-  final TextInputType keyboardType;
-  final String hint;
-  final bool readOnly;
-
-  const _FormField({
-    required this.label,
-    required this.controller,
-    this.keyboardType = TextInputType.text,
-    this.hint = '',
-    this.readOnly = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.mutedText,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            color: AppColors.inputFill,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderColor),
-          ),
-          child: TextField(
-            controller: controller,
-            maxLines: 1,
-            keyboardType: keyboardType,
-            readOnly: readOnly,
-            style: TextStyle(
-              fontSize: 14.5,
-              color: readOnly ? AppColors.mutedText : AppColors.darkText,
-              fontWeight: FontWeight.w500,
-            ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(
-                fontSize: 14,
-                color: AppColors.hintText,
-              ),
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

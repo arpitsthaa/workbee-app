@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+
 import '../constants/api_constants.dart';
-import '../clients/auth_client.dart';
+import '../services/api_client.dart';
 
 /// Handles business API requests: dashboard, gigs, profile, projects, applications.
 class BusinessClient {
@@ -30,18 +30,8 @@ class BusinessClient {
     }
   }
 
-  /// Builds auth headers with the stored token.
-  static Future<Map<String, String>> _authHeaders() async {
-    final token = await AuthClient.getToken();
-    return {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      if (token != null) 'Authorization': 'Token $token',
-    };
-  }
-
   /// Extracts a readable error message from the response body.
-  static String _errorMessage(Map<String, dynamic> body, int status) {
+  static String _errorMessage(Map<String, dynamic> body, int? status) {
     final detail = body['detail'] ?? body['message'] ?? body['error'];
     if (detail is String && detail.isNotEmpty) return detail;
 
@@ -60,17 +50,18 @@ class BusinessClient {
       if (errors.isNotEmpty) return errors.join('; ');
     }
 
-    return 'Server error ($status). Please try again later.';
+    return 'Server error (${status ?? 0}). Please try again later.';
   }
 
   /// Fetches the business dashboard data.
   static Future<Map<String, dynamic>> getDashboard() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.businessDashboard}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.businessDashboard}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -87,19 +78,23 @@ class BusinessClient {
 
   /// Fetches the business's gigs.
   static Future<Map<String, dynamic>> getGigs() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.businessGigs}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.businessGigs}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeList(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeList(response.data ?? '');
 
       if (response.statusCode == 200) {
         return {'gigs': body};
       }
 
       return {
-        'error': _errorMessage(_decodeBody(response.body), response.statusCode),
+        'error': _errorMessage(
+          _decodeBody(response.data ?? ''),
+          response.statusCode,
+        ),
         'status': response.statusCode,
       };
     } on TimeoutException {
@@ -111,19 +106,18 @@ class BusinessClient {
 
   /// Posts a new gig.
   static Future<Map<String, dynamic>> postGig(Map<String, dynamic> data) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.businessGigs}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.businessGigs}',
+    );
 
     try {
-      final response = await http
-          .post(
+      final response = await ApiClient.post(
         url,
-        headers: headers,
         body: jsonEncode(data),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return body;
@@ -142,21 +136,21 @@ class BusinessClient {
 
   /// Updates an existing gig.
   static Future<Map<String, dynamic>> updateGig(
-      int gigId, Map<String, dynamic> data) async {
+    int gigId,
+    Map<String, dynamic> data,
+  ) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.businessGigById}$gigId/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.businessGigById}$gigId/',
+    );
 
     try {
-      final response = await http
-          .patch(
+      final response = await ApiClient.patch(
         url,
-        headers: headers,
         body: jsonEncode(data),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -174,13 +168,13 @@ class BusinessClient {
   /// Deletes a gig.
   static Future<Map<String, dynamic>> deleteGig(int gigId) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.businessGigById}$gigId/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.businessGigById}$gigId/',
+    );
 
     try {
-      final response = await http.delete(url, headers: headers).timeout(_timeout);
+      final response = await ApiClient.delete(url, timeout: _timeout);
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         return body;
@@ -199,12 +193,13 @@ class BusinessClient {
 
   /// Fetches the business profile.
   static Future<Map<String, dynamic>> getProfile() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.businessProfile}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.businessProfile}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -220,20 +215,21 @@ class BusinessClient {
   }
 
   /// Updates the business profile.
-  static Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.businessProfile}');
-    final headers = await _authHeaders();
+  static Future<Map<String, dynamic>> updateProfile(
+    Map<String, dynamic> data,
+  ) async {
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.businessProfile}',
+    );
 
     try {
-      final response = await http
-          .put(
+      final response = await ApiClient.put(
         url,
-        headers: headers,
         body: jsonEncode(data),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -250,15 +246,16 @@ class BusinessClient {
 
   /// Fetches the business's projects.
   static Future<Map<String, dynamic>> getProjects() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.businessProjects}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.businessProjects}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) {
-        return {'projects': _decodeList(response.body)};
+        return {'projects': _decodeList(response.data ?? '')};
       }
 
       return {
@@ -274,15 +271,16 @@ class BusinessClient {
 
   /// Fetches the business's gig applications (applicants).
   static Future<Map<String, dynamic>> getApplications() async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.businessApplicationsStatus}');
-    final headers = await _authHeaders();
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}${ApiConstants.businessApplicationsStatus}',
+    );
 
     try {
-      final response = await http.get(url, headers: headers).timeout(_timeout);
-      final body = _decodeBody(response.body);
+      final response = await ApiClient.get(url, timeout: _timeout);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) {
-        return {'applications': _decodeList(response.body)};
+        return {'applications': _decodeList(response.data ?? '')};
       }
 
       return {
@@ -298,21 +296,21 @@ class BusinessClient {
 
   /// Updates an application's status (shortlisted / accepted / rejected).
   static Future<Map<String, dynamic>> updateApplicationStatus(
-      int applicationId, String status) async {
+    int applicationId,
+    String status,
+  ) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.businessApplicationsStatus}$applicationId/status/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.businessApplicationsStatus}$applicationId/status/',
+    );
 
     try {
-      final response = await http
-          .patch(
+      final response = await ApiClient.patch(
         url,
-        headers: headers,
         body: jsonEncode({'status': status}),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -329,21 +327,21 @@ class BusinessClient {
 
   /// Approves or requests changes on a project.
   static Future<Map<String, dynamic>> reviewProjectWork(
-      int projectId, String action) async {
+    int projectId,
+    String action,
+  ) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.businessReviewWork}$projectId/review-work/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.businessReviewWork}$projectId/review-work/',
+    );
 
     try {
-      final response = await http
-          .post(
+      final response = await ApiClient.post(
         url,
-        headers: headers,
         body: jsonEncode({'action': action}),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200) return body;
 
@@ -360,21 +358,21 @@ class BusinessClient {
 
   /// Rates a student after project approval.
   static Future<Map<String, dynamic>> rateStudentProject(
-      int projectId, Map<String, dynamic> data) async {
+    int projectId,
+    Map<String, dynamic> data,
+  ) async {
     final url = Uri.parse(
-        '${ApiConstants.baseUrl}${ApiConstants.businessRateStudent}$projectId/rate/');
-    final headers = await _authHeaders();
+      '${ApiConstants.baseUrl}${ApiConstants.businessRateStudent}$projectId/rate/',
+    );
 
     try {
-      final response = await http
-          .post(
+      final response = await ApiClient.post(
         url,
-        headers: headers,
         body: jsonEncode(data),
-      )
-          .timeout(_timeout);
+        timeout: _timeout,
+      );
 
-      final body = _decodeBody(response.body);
+      final body = _decodeBody(response.data ?? '');
 
       if (response.statusCode == 200 || response.statusCode == 201) return body;
 

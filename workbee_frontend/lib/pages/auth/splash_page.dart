@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/clients/auth_client.dart';
+import 'package:workbee_frontend/constants/app_colors.dart';
 import 'package:workbee_frontend/pages/auth/login_page.dart';
 
 /// Splash screen shown on app startup. Warms up the backend then navigates to login.
@@ -41,14 +43,15 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: Center(
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 800),
           opacity: _opacity,
           child: Image.asset(
             'assets/workbee_logo.png',
-            width: 210,
+            width: 256,
+            height: 256,
             fit: BoxFit.contain,
           ),
         ),

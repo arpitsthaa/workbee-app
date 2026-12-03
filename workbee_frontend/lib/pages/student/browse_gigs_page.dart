@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:workbee_frontend/clients/student_client.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
-import 'package:workbee_frontend/format_utils.dart';
+import 'package:workbee_frontend/helpers/format_utils.dart';
 import 'package:workbee_frontend/models/api_models.dart';
 
 /// Browse gigs page where students can search, filter, and apply for gigs.
@@ -685,9 +685,9 @@ class GigPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF1D61E7);
-    const mutedText = Color(0xFF64748B);
-    const borderColor = Color(0xFFE2E8F0);
+    const primaryBlue = AppColors.primaryBlue;
+    const mutedText = AppColors.mutedText;
+    const borderColor = AppColors.borderColor;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -712,7 +712,7 @@ class GigPostCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A),
+              color: AppColors.darkText,
               height: 1.25,
             ),
           ),

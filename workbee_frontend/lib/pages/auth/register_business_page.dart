@@ -118,13 +118,13 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
         );
       }
 
-      _showMessage(result['message'] ?? 'Business account created successfully!');
+      _showMessage(
+        result['message'] ?? 'Business account created successfully!',
+      );
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const BusinessDashboardPage(),
-        ),
+        MaterialPageRoute(builder: (context) => const BusinessDashboardPage()),
       );
     } else {
       _showMessage(result['message'] ?? 'Registration failed.', isError: true);
@@ -134,11 +134,14 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 28.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 28.0,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 460),
               child: Column(
@@ -146,26 +149,27 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryBlue,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.school_outlined,
-                          color: Colors.white,
-                          size: 26,
+                      SizedBox(
+                        width: 54,
+                        height: 54,
+                        child: ClipRect(
+                          child: Transform.scale(
+                            scale: 1.25,
+                            child: Image.asset(
+                              'assets/workbee_logo.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 14),
                       const Text(
                         'WorkBee',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: 28,
                           fontWeight: FontWeight.w800,
                           color: AppColors.labelDark,
+                          letterSpacing: -0.5,
                         ),
                       ),
                     ],
@@ -259,7 +263,10 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
                         color: AppColors.mutedText,
                       ),
                       onPressed: () {
-                        setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
+                        setState(
+                          () => _obscureConfirmPassword =
+                              !_obscureConfirmPassword,
+                        );
                       },
                     ),
                   ),
@@ -273,7 +280,8 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryBlue,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: AppColors.primaryBlue.withValues(alpha: 0.6),
+                        disabledBackgroundColor: AppColors.primaryBlue
+                            .withValues(alpha: 0.6),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -281,20 +289,20 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
                       ),
                       child: _isLoading
                           ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
                           : const Text(
-                        'Create Business Account',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                              'Create Business Account',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -304,7 +312,10 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
                     children: [
                       const Text(
                         'Already have an account? ',
-                        style: TextStyle(fontSize: 14, color: AppColors.mutedText),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.mutedText,
+                        ),
                       ),
                       GestureDetector(
                         onTap: _isLoading ? null : () => Navigator.pop(context),
