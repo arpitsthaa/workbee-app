@@ -158,7 +158,6 @@ class _StudentPassportPageState extends State<StudentPassportPage> {
                 displayName: TokenService.getNameSync() ?? _passport?.fullName ?? 'Student',
                 collegeProgram: TokenService.getCollegeUniversitySync() ??
                     _passport?.collegeUniversity,
-                profilePictureUrl: TokenService.getProfilePictureUrlSync(),
                 isVerified: (_passport?.verifiedProjectsCount ?? 0) > 0,
               ),
               const SizedBox(height: 18),

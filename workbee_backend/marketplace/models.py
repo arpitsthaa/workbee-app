@@ -16,7 +16,6 @@ class StudentProfile(models.Model):
     portfolio_url = models.URLField(blank=True, default="")
     is_verified = models.BooleanField(default=False)
     verified_date = models.DateField(null=True, blank=True)
-    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
 
     @property
     def profile_completion(self):
@@ -48,7 +47,6 @@ class BusinessProfile(models.Model):
     )  # e.g., Restaurant · Local business
     about = models.TextField(blank=True, default="")
     is_verified = models.BooleanField(default=False)
-    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
 
     def __str__(self):
         return f"Business Profile: {self.user.email}"

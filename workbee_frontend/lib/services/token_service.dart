@@ -22,7 +22,6 @@ class TokenService extends ChangeNotifier {
   static const String _bioKey = 'user_bio';
   static const String _skillsKey = 'user_skills';
   static const String _portfolioKey = 'user_portfolio_url';
-  static const String _profilePictureKey = 'user_profile_picture_url';
   static const String _appliedGigIdsKey = 'applied_gig_ids';
 
   static SharedPreferences? _prefs;
@@ -39,7 +38,6 @@ class TokenService extends ChangeNotifier {
   static String? _cachedBio;
   static List<String> _cachedSkills = [];
   static String? _cachedPortfolio;
-  static String? _cachedProfilePicture;
   static Set<int> _cachedAppliedGigIds = {};
 
   static Future<SharedPreferences> get _prefsInstance async {
@@ -60,7 +58,6 @@ class TokenService extends ChangeNotifier {
   static String? getBioSync() => _cachedBio;
   static List<String> getSkillsSync() => _cachedSkills;
   static String? getPortfolioUrlSync() => _cachedPortfolio;
-  static String? getProfilePictureUrlSync() => _cachedProfilePicture;
   static Set<int> getAppliedGigIdsSync() => _cachedAppliedGigIds;
 
   // ---- Token ----
@@ -124,7 +121,6 @@ class TokenService extends ChangeNotifier {
     String? bio,
     List<String>? skills,
     String? portfolioUrl,
-    String? profilePictureUrl,
   }) async {
     final prefs = await _prefsInstance;
     await prefs.setString(_nameKey, name);
@@ -141,9 +137,6 @@ class TokenService extends ChangeNotifier {
     if (portfolioUrl != null) {
       await prefs.setString(_portfolioKey, portfolioUrl);
     }
-    if (profilePictureUrl != null) {
-      await prefs.setString(_profilePictureKey, profilePictureUrl);
-    }
     _cachedName = name;
     _cachedId = id;
     _cachedRole = role;
@@ -154,7 +147,6 @@ class TokenService extends ChangeNotifier {
     _cachedBio = bio;
     if (skills != null) _cachedSkills = skills;
     _cachedPortfolio = portfolioUrl;
-    _cachedProfilePicture = profilePictureUrl;
     TokenService._instance.notifyListeners();
   }
 
@@ -167,7 +159,6 @@ class TokenService extends ChangeNotifier {
     String? bio,
     List<String>? skills,
     String? portfolioUrl,
-    String? profilePictureUrl,
   }) async {
     final prefs = await _prefsInstance;
     if (name != null) await prefs.setString(_nameKey, name);
@@ -182,9 +173,6 @@ class TokenService extends ChangeNotifier {
     if (portfolioUrl != null) {
       await prefs.setString(_portfolioKey, portfolioUrl);
     }
-    if (profilePictureUrl != null) {
-      await prefs.setString(_profilePictureKey, profilePictureUrl);
-    }
     if (name != null) _cachedName = name;
     if (location != null) _cachedLocation = location;
     if (collegeUniversity != null) _cachedCollege = collegeUniversity;
@@ -193,7 +181,6 @@ class TokenService extends ChangeNotifier {
     if (bio != null) _cachedBio = bio;
     if (skills != null) _cachedSkills = skills;
     if (portfolioUrl != null) _cachedPortfolio = portfolioUrl;
-    if (profilePictureUrl != null) _cachedProfilePicture = profilePictureUrl;
     TokenService._instance.notifyListeners();
   }
 
@@ -252,11 +239,6 @@ class TokenService extends ChangeNotifier {
     return prefs.getString(_portfolioKey);
   }
 
-  static Future<String?> getProfilePictureUrl() async {
-    final prefs = await _prefsInstance;
-    return prefs.getString(_profilePictureKey);
-  }
-
   static Future<Set<int>> getAppliedGigIds() async {
     final prefs = await _prefsInstance;
     final appliedIdsJson = prefs.getString(_appliedGigIdsKey);
@@ -304,7 +286,6 @@ class TokenService extends ChangeNotifier {
     await prefs.remove(_bioKey);
     await prefs.remove(_skillsKey);
     await prefs.remove(_portfolioKey);
-    await prefs.remove(_profilePictureKey);
     await prefs.remove(_appliedGigIdsKey);
     _cachedName = null;
     _cachedId = null;
@@ -316,7 +297,6 @@ class TokenService extends ChangeNotifier {
     _cachedBio = null;
     _cachedSkills = [];
     _cachedPortfolio = null;
-    _cachedProfilePicture = null;
     _cachedAppliedGigIds = {};
     TokenService._instance.notifyListeners();
   }

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:http/http.dart' as http;
-import 'package:image_compressor/image_compressor.dart';
 import '../constants/api_constants.dart';
 import '../clients/auth_client.dart';
 
@@ -124,55 +122,6 @@ class StudentClient {
       )
           .timeout(_timeout);
 
-      final body = _decodeBody(response.body);
-
-      if (response.statusCode == 200) return body;
-
-      return {
-        'error': _errorMessage(body, response.statusCode),
-        'status': response.statusCode,
-      };
-    } on TimeoutException {
-      return {'error': 'Server took too long to respond.', 'status': 408};
-    } catch (e) {
-      return {'error': 'Connection error: $e', 'status': 0};
-    }
-  }
-
-  /// Updates the student profile with an image file using multipart/form-data.
-  static Future<Map<String, dynamic>> updateProfileWithImage(
-    File image, {
-    Map<String, dynamic>? fields,
-  }) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}${ApiConstants.studentProfile}');
-    final token = await AuthClient.getToken();
-
-    final compressed = await ImageCompressor.toSize(
-      ImageSource.file(image.path),
-      maxBytes: 500 * 1024,
-    );
-    final bytes = compressed.bytes;
-
-    final request = http.MultipartRequest('PATCH', url);
-    if (token != null) {
-      request.headers['Authorization'] = 'Token $token';
-    }
-    request.files.add(
-      http.MultipartFile.fromBytes(
-        'profile_picture',
-        bytes,
-        filename: 'profile_picture.jpg',
-      ),
-    );
-    if (fields != null) {
-      fields.forEach((key, value) {
-        request.fields[key] = value is String ? value : jsonEncode(value);
-      });
-    }
-
-    try {
-      final streamedResponse = await request.send().timeout(_timeout);
-      final response = await http.Response.fromStream(streamedResponse);
       final body = _decodeBody(response.body);
 
       if (response.statusCode == 200) return body;
