@@ -66,10 +66,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: _buildViewMode(),
-            ),
+            child: _buildViewMode(),
           ),
         ),
       ),
@@ -174,18 +171,8 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   Widget _buildAboutSection() {
     final bio = TokenService.getBioSync() ?? _profile?.bio ?? '';
     if (bio.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.cardLight,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderColor),
-        ),
-        child: const Text(
-          'No bio yet. Add a short introduction in your profile.',
-          style: TextStyle(fontSize: 13, color: AppColors.mutedText),
-        ),
+      return _buildEmptyStateCard(
+        'No bio yet. Add a short introduction in your profile.',
       );
     }
     return Text(
@@ -199,18 +186,8 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
         ? TokenService.getSkillsSync()
         : _profile?.skills ?? [];
     if (skills.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.cardLight,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderColor),
-        ),
-        child: const Text(
-          'No skills added yet. Add skills to showcase your expertise.',
-          style: TextStyle(fontSize: 13, color: AppColors.mutedText),
-        ),
+      return _buildEmptyStateCard(
+        'No skills added yet. Add skills to showcase your expertise.',
       );
     }
     return Wrap(
@@ -231,6 +208,22 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             ),
           )
           .toList(),
+    );
+  }
+
+  Widget _buildEmptyStateCard(String text) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderColor),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 13, color: AppColors.mutedText),
+      ),
     );
   }
 
