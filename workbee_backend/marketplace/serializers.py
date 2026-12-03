@@ -17,6 +17,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
     )
     location = serializers.CharField(source="user.location", required=False)
     profile_completion = serializers.IntegerField(read_only=True)
+    profile_picture = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = StudentProfile
@@ -34,6 +35,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             "is_verified",
             "verified_date",
             "profile_completion",
+            "profile_picture",
         ]
         read_only_fields = ["is_verified", "verified_date"]
 
@@ -52,6 +54,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
 class BusinessProfileSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(source="user.email", read_only=True)
     location = serializers.CharField(source="user.location", required=False)
+    profile_picture = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = BusinessProfile
@@ -62,6 +65,7 @@ class BusinessProfileSerializer(serializers.ModelSerializer):
             "business_type",
             "about",
             "is_verified",
+            "profile_picture",
         ]
         read_only_fields = ["is_verified"]
 

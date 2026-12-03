@@ -287,6 +287,7 @@ class ProfileResponse {
   final String portfolioUrl;
   final bool isVerified;
   final int profileCompletion;
+  final String? profilePictureUrl;
 
   ProfileResponse({
     required this.id,
@@ -301,6 +302,7 @@ class ProfileResponse {
     required this.portfolioUrl,
     required this.isVerified,
     required this.profileCompletion,
+    this.profilePictureUrl,
   });
 
   factory ProfileResponse.fromJson(Map<String, dynamic> json) {
@@ -317,6 +319,7 @@ class ProfileResponse {
       portfolioUrl: (json['portfolio_url'] ?? '') as String,
       isVerified: json['is_verified'] ?? false,
       profileCompletion: (json['profile_completion'] ?? 0) as int,
+      profilePictureUrl: json['profile_picture'] as String?,
     );
   }
 }
@@ -328,6 +331,7 @@ class BusinessProfileResponse {
   final String? businessType;
   final String? about;
   final bool isVerified;
+  final String? profilePictureUrl;
 
   BusinessProfileResponse({
     required this.id,
@@ -336,6 +340,7 @@ class BusinessProfileResponse {
     this.businessType,
     this.about,
     required this.isVerified,
+    this.profilePictureUrl,
   });
 
   factory BusinessProfileResponse.fromJson(Map<String, dynamic> json) {
@@ -346,6 +351,7 @@ class BusinessProfileResponse {
       businessType: json['business_type'] as String?,
       about: json['about'] as String?,
       isVerified: json['is_verified'] ?? false,
+      profilePictureUrl: json['profile_picture'] as String?,
     );
   }
 }

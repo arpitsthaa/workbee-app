@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_picker/image_picker.dart' as image_picker;
 import 'package:workbee_frontend/clients/business_client.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
 import 'package:workbee_frontend/helpers/alert_helper.dart';
@@ -19,6 +22,8 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
   final _locationController = TextEditingController();
 
   bool _isSaving = false;
+  File? _pickedImage;
+  String? _profilePictureUrl;
 
   @override
   void initState() {
@@ -45,6 +50,8 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
     final location = await TokenService.getLocation() ??
         (profile['location'] as String?) ??
         '';
+    final profilePictureUrl = (profile['profile_picture'] as String?) ??
+        await TokenService.getProfilePictureUrl();
 
     if (!mounted) return;
     setState(() {
@@ -52,7 +59,21 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
       _categoryController.text = category;
       _aboutController.text = about;
       _locationController.text = location;
+      _profilePictureUrl = profilePictureUrl;
     });
+  }
+
+  Future<void> _pickImage() async {
+    final picker = image_picker.ImagePicker();
+    final picked = await picker.pickImage(
+      source: image_picker.ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 1600,
+    );
+    if (!mounted) return;
+    if (picked != null) {
+      setState(() => _pickedImage = File(picked.path));
+    }
   }
 
   Future<void> _saveProfile() async {
@@ -65,7 +86,15 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
 
     setState(() => _isSaving = true);
 
-    final result = await BusinessClient.updateProfile(data);
+    Map<String, dynamic> result;
+    if (_pickedImage != null) {
+      result = await BusinessClient.updateProfileWithImage(
+        _pickedImage!,
+        fields: data,
+      );
+    } else {
+      result = await BusinessClient.updateProfile(data);
+    }
 
     if (!mounted) return;
 
@@ -79,13 +108,19 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
       return;
     }
 
+    final newProfilePictureUrl = result['profile_picture'] as String?;
     await TokenService.updateProfile(
       name: _nameController.text.trim(),
       location: _locationController.text.trim(),
+      profilePictureUrl: newProfilePictureUrl,
     );
 
     if (!mounted) return;
-    setState(() => _isSaving = false);
+    setState(() {
+      _isSaving = false;
+      _profilePictureUrl = newProfilePictureUrl;
+      _pickedImage = null;
+    });
     showAlert(context, message: 'Profile saved');
     Navigator.pop(context, true);
   }
@@ -121,6 +156,8 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildAvatarSection(),
+                  const SizedBox(height: 24),
                   const Text(
                     'Business Info',
                     style: TextStyle(
@@ -242,6 +279,97 @@ class _BusinessEditProfilePageState extends State<BusinessEditProfilePage> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAvatarSection() {
+    return Column(
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: AppColors.softBlueBg,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.borderColor),
+              ),
+              child: ClipOval(child: _buildAvatar()),
+            ),
+            Positioned(
+              right: -4,
+              bottom: -4,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryBlue,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.camera_alt,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                  onPressed: _isSaving ? null : _pickImage,
+                  padding: const EdgeInsets.all(8),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Change photo',
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.primaryBlue,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAvatar() {
+    if (_pickedImage != null) {
+      return Image.file(
+        _pickedImage!,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+      );
+    }
+    final url = _profilePictureUrl;
+    if (url != null && url.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        placeholder: (context, _) => Container(
+          color: AppColors.softBlueBg,
+        ),
+        errorWidget: (context, _, __) => _buildInitials(),
+      );
+    }
+    return _buildInitials();
+  }
+
+  Widget _buildInitials() {
+    final name = _nameController.text.trim();
+    final initials = name.isNotEmpty ? name[0].toUpperCase() : 'B';
+    return Center(
+      child: Text(
+        initials,
+        style: TextStyle(
+          fontSize: 34,
+          fontWeight: FontWeight.w800,
+          color: AppColors.primaryBlue,
+        ),
+      ),
     );
   }
 }

@@ -132,6 +132,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           displayName: TokenService.getNameSync() ?? _profile?.fullName,
           location: TokenService.getLocationSync() ?? _profile?.location ?? '',
           email: _profile?.email,
+          profilePictureUrl: _profile?.profilePictureUrl,
           isVerified: _profile?.isVerified ?? false,
         );
       },

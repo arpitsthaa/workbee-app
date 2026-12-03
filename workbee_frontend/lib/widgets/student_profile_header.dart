@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:workbee_frontend/constants/app_colors.dart';
 import 'package:workbee_frontend/services/token_service.dart';
 
@@ -8,6 +9,7 @@ class StudentProfileHeader extends StatelessWidget {
   final String? collegeProgram;
   final String? location;
   final String? email;
+  final String? profilePictureUrl;
   final bool isVerified;
   final double avatarSize;
 
@@ -17,6 +19,7 @@ class StudentProfileHeader extends StatelessWidget {
     this.collegeProgram,
     this.location,
     this.email,
+    this.profilePictureUrl,
     this.isVerified = false,
     this.avatarSize = 52,
   });
@@ -30,7 +33,6 @@ class StudentProfileHeader extends StatelessWidget {
     final loc = location ?? TokenService.getLocationSync() ?? '';
     final em = email ?? '';
 
-    final initials = name.isNotEmpty ? name[0].toUpperCase() : 'A';
     final collegeProgramText = college.isNotEmpty
         ? '$college${program.isNotEmpty ? ' · $program' : ''}'
         : (program.isNotEmpty ? program : '');
@@ -47,19 +49,12 @@ class StudentProfileHeader extends StatelessWidget {
             Container(
               width: avatarSize,
               height: avatarSize,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.softBlueBg,
                 shape: BoxShape.circle,
+                border: Border.all(color: AppColors.borderColor),
               ),
-              alignment: Alignment.center,
-              child: Text(
-                initials,
-                style: TextStyle(
-                  fontSize: avatarSize * 0.38,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primaryBlue,
-                ),
-              ),
+              child: ClipOval(child: _buildAvatar(name)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -133,6 +128,35 @@ class StudentProfileHeader extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildAvatar(String name) {
+    final url = profilePictureUrl;
+    if (url != null && url.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        placeholder: (context, _) => _buildInitials(name),
+        errorWidget: (context, _, __) => _buildInitials(name),
+      );
+    }
+    return _buildInitials(name);
+  }
+
+  Widget _buildInitials(String name) {
+    final initials = name.isNotEmpty ? name[0].toUpperCase() : 'A';
+    return Center(
+      child: Text(
+        initials,
+        style: TextStyle(
+          fontSize: avatarSize * 0.38,
+          fontWeight: FontWeight.w800,
+          color: AppColors.primaryBlue,
+        ),
+      ),
     );
   }
 }
