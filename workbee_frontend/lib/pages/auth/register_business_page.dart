@@ -271,9 +271,9 @@ class _RegisterBusinessPageState extends State<RegisterBusinessPage> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _handleCreateAccount,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
+                        backgroundColor: const Color(0xFF2563EB),
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: AppColors.primaryBlue.withValues(alpha: 0.6),
+                        disabledBackgroundColor: const Color(0xFF2563EB).withValues(alpha: 0.6),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

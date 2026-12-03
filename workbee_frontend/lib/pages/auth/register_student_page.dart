@@ -120,7 +120,7 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
       ),
     );
   }
@@ -245,9 +245,9 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _onRegisterPressed,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
+                    backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: AppColors.primaryBlue.withValues(alpha: 0.6),
+                    disabledBackgroundColor: const Color(0xFF2563EB).withValues(alpha: 0.6),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -289,7 +289,7 @@ class _RegisterStudentPageState extends State<RegisterStudentPage> {
                     child: const Text(
                       'Log in',
                       style: TextStyle(
-                        color: AppColors.primaryBlue,
+                        color: Color(0xFF2563EB),
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),

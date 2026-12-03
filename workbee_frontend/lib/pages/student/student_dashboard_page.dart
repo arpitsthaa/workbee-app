@@ -60,7 +60,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   }
 
   Future<void> _fetchGigs() async {
-    var result = await StudentClient.getDashboardGigs();
+    final result = await StudentClient.getDashboardGigs();
     if (!mounted) return;
     if (result.containsKey('error')) {
       final fallback = await StudentClient.getDashboard();
@@ -69,19 +69,22 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
         setState(() => _gigsLoading = false);
         return;
       }
-      result = fallback;
+      final list = (fallback['recommended_gigs'] as List<dynamic>?)
+          ?.map((g) => Gig.fromJson(g as Map<String, dynamic>))
+          .toList() ?? <Gig>[];
+      setState(() {
+        _recommendedGigs = list;
+        _gigsLoading = false;
+      });
+    } else {
+      final list = (result['recommended_gigs'] as List<dynamic>?)
+          ?.map((g) => Gig.fromJson(g as Map<String, dynamic>))
+          .toList() ?? <Gig>[];
+      setState(() {
+        _recommendedGigs = list;
+        _gigsLoading = false;
+      });
     }
-    final list = _parseRecommendedGigs(result);
-    setState(() {
-      _recommendedGigs = list;
-      _gigsLoading = false;
-    });
-  }
-
-  List<Gig> _parseRecommendedGigs(Map<String, dynamic> response) {
-    return (response['recommended_gigs'] as List<dynamic>?)
-        ?.map((gig) => Gig.fromJson(gig as Map<String, dynamic>))
-        .toList() ?? <Gig>[];
   }
 
   Future<void> _fetchSummary() async {

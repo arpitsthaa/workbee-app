@@ -383,15 +383,6 @@ class _BusinessProjectsScreenState extends State<BusinessProjectsScreen> {
                                },
                              ),
                           ] else ...[
-                            const Text(
-                              'Project updates',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.darkText,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
                            if (_projectsLoading && _visibleProjects.isEmpty)
                                const SizedBox(
                                  height: 200,

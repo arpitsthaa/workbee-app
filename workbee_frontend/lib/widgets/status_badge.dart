@@ -19,7 +19,7 @@ class StatusBadge extends StatelessWidget {
       case 'SUBMITTED':
         return const Color(0xFFF59E0B);
       case 'APPROVED':
-        return AppColors.successGreen;
+        return AppColors.successGreenDark;
       case 'PENDING':
         return const Color(0xFFF59E0B); // bright amber
       case 'SHORTLISTED':

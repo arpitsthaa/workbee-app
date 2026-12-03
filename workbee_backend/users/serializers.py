@@ -34,11 +34,10 @@ class BusinessRegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
     confirm_password = serializers.CharField(write_only=True, min_length=8)
     location = serializers.CharField(required=False, allow_blank=True, allow_null=True)
-    business_name = serializers.CharField(required=True, allow_blank=False)
 
     class Meta:
         model = User
-        fields = ["id", "email", "password", "confirm_password", "location", "business_name"]
+        fields = ["id", "email", "password", "confirm_password", "location"]
 
     def validate(self, attrs):
         if attrs["password"] != attrs["confirm_password"]:
@@ -47,13 +46,11 @@ class BusinessRegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data.pop("confirm_password")
-        business_name = validated_data.pop("business_name")
         return User.objects.create_user(
             email=validated_data["email"],
             password=validated_data["password"],
             role="business",
             location=validated_data.get("location"),
-            full_name=business_name,
         )
 
 

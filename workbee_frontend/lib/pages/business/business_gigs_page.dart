@@ -89,7 +89,16 @@ class _BusinessGigsPageState extends State<BusinessGigsPage> {
 
   List<Gig> get _filteredGigs {
     if (_filter == 'All') return _gigs;
-    return _gigs.where((g) => g.status.toUpperCase() == 'OPEN').toList();
+    if (_filter == 'Open') {
+      return _gigs.where((g) => g.status.toUpperCase() == 'OPEN').toList();
+    }
+    if (_filter == 'Closed') {
+      return _gigs.where((g) => g.status.toUpperCase() == 'CLOSED').toList();
+    }
+    if (_filter == 'Rated') {
+      return _gigs.where((g) => g.hasReview).toList();
+    }
+    return _gigs.where((g) => g.status.toUpperCase() == _filter.toUpperCase()).toList();
   }
 
   (Color bgColor, Color textColor) _statusStyle(String status) {
@@ -105,7 +114,7 @@ class _BusinessGigsPageState extends State<BusinessGigsPage> {
 
   String _getEmptyMessage() {
     if (_filter == 'All') return 'No gigs yet.';
-    return 'No open gigs.';
+    return 'There is no $_filter gigs';
   }
 
   void _openEditGig(Gig gig) async {
@@ -217,7 +226,7 @@ class _BusinessGigsPageState extends State<BusinessGigsPage> {
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        children: ['All', 'Open']
+                        children: ['All', 'Open', 'Closed', 'Rated']
                             .map((f) => Padding(
                                   padding: const EdgeInsets.only(right: 10),
                                   child: GestureDetector(
