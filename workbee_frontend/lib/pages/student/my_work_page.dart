@@ -456,14 +456,22 @@ class MyWorkPageState extends State<MyWorkPage> {
                                 message: _error!,
                                 onRetry: _loadWork,
                               )
-                            else if (_projects.isEmpty)
+                            else if (_projects.isEmpty) ...[
                               const Text(
-                                'No projects yet. Get shortlisted for a gig to start working!',
+                                'Project updates',
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.mutedText,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.darkText,
                                 ),
-                              )
+                              ),
+                              const SizedBox(height: 12),
+                              const _EmptyStateCard(
+                                title: 'No projects yet',
+                                subtitle:
+                                    'Get shortlisted for a gig to start working!',
+                              ),
+                            ]
                             else ...[
                               const Text(
                                 'Active projects',
